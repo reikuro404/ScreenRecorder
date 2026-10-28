@@ -1,0 +1,416 @@
+/* ScreenStudio Pro - Content Script Overlay Styles */
+
+:root {
+  --ssp-bg-dark: rgba(15, 23, 42, 0.94);
+  --ssp-border: rgba(255, 255, 255, 0.12);
+  --ssp-accent: #3b82f6;
+  --ssp-danger: #ef4444;
+  --ssp-text: #f8fafc;
+  --ssp-text-muted: #94a3b8;
+}
+
+#screenstudio-host {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 2147483647; /* Maximum z-index */
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  box-sizing: border-box;
+}
+
+#screenstudio-host * {
+  box-sizing: border-box;
+}
+
+/* ================== ANNOTATION CANVAS ================== */
+#screenstudio-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  cursor: default;
+}
+
+#screenstudio-canvas.interactive {
+  pointer-events: auto;
+}
+
+#screenstudio-canvas.cursor-pen {
+  cursor: crosshair;
+}
+
+#screenstudio-canvas.cursor-eraser {
+  cursor: none;
+}
+
+#screenstudio-eraser-ring {
+  position: absolute;
+  border: 2px solid #ef4444;
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  display: none;
+  background: rgba(239, 68, 68, 0.15);
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.4);
+}
+
+/* ================== WEBCAM BUBBLE ================== */
+#screenstudio-webcam-bubble {
+  position: absolute;
+  bottom: 32px;
+  right: 32px;
+  pointer-events: auto;
+  cursor: grab;
+  user-select: none;
+  overflow: hidden;
+  box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.1);
+  transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s ease;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#screenstudio-webcam-bubble:active {
+  cursor: grabbing;
+  transform: scale(1.02);
+}
+
+#screenstudio-webcam-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+#screenstudio-webcam-video.mirrored {
+  transform: scaleX(-1);
+}
+
+/* Webcam Shapes */
+.ssp-shape-circle {
+  border-radius: 50% !important;
+}
+
+.ssp-shape-squircle {
+  border-radius: 28% !important;
+}
+
+.ssp-shape-square {
+  border-radius: 14px !important;
+}
+
+.ssp-shape-rect {
+  border-radius: 14px !important;
+  aspect-ratio: 16 / 9;
+}
+
+/* Webcam Sizes */
+.ssp-size-small { width: 160px; height: 160px; }
+.ssp-size-medium { width: 240px; height: 240px; }
+.ssp-size-large { width: 320px; height: 320px; }
+.ssp-size-xl { width: 400px; height: 400px; }
+
+.ssp-shape-rect.ssp-size-small { width: 200px; height: 112px; }
+.ssp-shape-rect.ssp-size-medium { width: 280px; height: 157px; }
+.ssp-shape-rect.ssp-size-large { width: 360px; height: 202px; }
+.ssp-shape-rect.ssp-size-xl { width: 440px; height: 247px; }
+
+/* Webcam Overlay Controls */
+.ssp-webcam-actions {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  gap: 6px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+#screenstudio-webcam-bubble:hover .ssp-webcam-actions {
+  opacity: 1;
+}
+
+.ssp-bubble-btn {
+  background: rgba(15, 23, 42, 0.75);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.ssp-bubble-btn:hover {
+  background: #3b82f6;
+  transform: scale(1.1);
+}
+
+/* ================== FLOATING TOOLBAR ================== */
+#screenstudio-toolbar {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: auto;
+  background: rgba(15, 23, 42, 0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 9999px;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  user-select: none;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#screenstudio-toolbar.collapsed {
+  padding: 4px 10px;
+  border-radius: 9999px;
+  gap: 6px;
+  background: rgba(15, 23, 42, 0.94);
+}
+
+#screenstudio-toolbar.collapsed .ssp-hide-on-collapse {
+  display: none !important;
+}
+
+#screenstudio-toolbar.collapsed .ssp-drag-handle {
+  display: none !important;
+}
+
+#screenstudio-toolbar.collapsed .ssp-timer-badge {
+  display: flex !important;
+  padding: 3px 8px;
+  font-size: 12px;
+}
+
+.ssp-bubble-btn.ssp-bubble-close:hover {
+  background: #ef4444;
+}
+
+.ssp-drag-handle {
+  cursor: grab;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  padding: 0 4px;
+}
+
+.ssp-drag-handle:active {
+  cursor: grabbing;
+}
+
+/* Timer Badge */
+.ssp-timer-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  padding: 4px 12px;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fca5a5;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.5px;
+}
+
+.ssp-rec-dot {
+  width: 8px;
+  height: 8px;
+  background: #ef4444;
+  border-radius: 50%;
+  box-shadow: 0 0 8px #ef4444;
+  animation: ssp-pulse 1.2s infinite ease-in-out;
+}
+
+@keyframes ssp-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.3; transform: scale(0.85); }
+}
+
+.ssp-timer-badge.paused {
+  background: rgba(245, 158, 11, 0.15);
+  border-color: rgba(245, 158, 11, 0.4);
+  color: #fcd34d;
+}
+
+.ssp-timer-badge.paused .ssp-rec-dot {
+  background: #f59e0b;
+  box-shadow: 0 0 8px #f59e0b;
+  animation: none;
+}
+
+/* Toolbar Buttons */
+.ssp-tool-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: #cbd5e1;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  position: relative;
+}
+
+.ssp-tool-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+.ssp-tool-btn.active {
+  background: #3b82f6;
+  color: #fff;
+  box-shadow: 0 0 12px rgba(59, 130, 246, 0.5);
+}
+
+.ssp-tool-btn.stop-btn {
+  background: #ef4444;
+  color: #fff;
+  box-shadow: 0 0 14px rgba(239, 68, 68, 0.5);
+}
+
+.ssp-tool-btn.stop-btn:hover {
+  background: #dc2626;
+  transform: scale(1.05);
+}
+
+.ssp-tool-btn.muted {
+  background: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+  border-color: rgba(239, 68, 68, 0.4);
+}
+
+.ssp-divider {
+  width: 1px;
+  height: 22px;
+  background: rgba(255, 255, 255, 0.15);
+  margin: 0 2px;
+}
+
+/* ================== ANNOTATION SUB-DRAWER ================== */
+#screenstudio-annotation-drawer {
+  position: absolute;
+  bottom: 74px;
+  left: 50%;
+  transform: translateX(-50%) translateY(10px);
+  opacity: 0;
+  pointer-events: none;
+  background: rgba(15, 23, 42, 0.94);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 16px;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.6);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#screenstudio-annotation-drawer.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+
+.ssp-color-swatches {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 0 4px;
+}
+
+.ssp-color-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.ssp-color-dot:hover {
+  transform: scale(1.2);
+}
+
+.ssp-color-dot.active {
+  border-color: #ffffff;
+  transform: scale(1.15);
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.4);
+}
+
+/* Tooltip */
+[data-ssp-tooltip] {
+  position: relative;
+}
+
+[data-ssp-tooltip]:hover::after {
+  content: attr(data-ssp-tooltip);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.85);
+  color: #fff;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  z-index: 100;
+}
+
+/* ================== DISCRETE TOOLBAR LAUNCHER PILL ================== */
+#screenstudio-toolbar-launcher {
+  position: absolute;
+  bottom: 16px;
+  right: 20px;
+  pointer-events: auto;
+  background: rgba(15, 23, 42, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 9999px;
+  padding: 5px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  color: #f8fafc;
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+}
+
+#screenstudio-toolbar-launcher:hover {
+  background: rgba(30, 41, 59, 0.98);
+  border-color: #3b82f6;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 22px rgba(59, 130, 246, 0.35);
+}

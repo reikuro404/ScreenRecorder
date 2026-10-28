@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ScreenStudio Pro - Settings</title>
+  <link rel="stylesheet" href="options.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+</head>
+<body class="dark-theme">
+  <div class="settings-container">
+    <!-- Header -->
+    <header class="settings-header">
+      <div class="brand">
+        <div class="brand-logo">
+          <span class="logo-dot"></span>
+        </div>
+        <div>
+          <h1 class="settings-title">ScreenStudio Pro Settings</h1>
+          <p class="settings-subtitle">Customize recording defaults, video encoders, webcam styling, and shortcuts.</p>
+        </div>
+      </div>
+      <button class="btn btn-primary" id="btn-save-all">Save Changes</button>
+    </header>
+
+    <div class="settings-content">
+      <!-- 1. Video & Recording Defaults -->
+      <section class="card-section">
+        <h2 class="card-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>
+          <span>Recording & Video Defaults</span>
+        </h2>
+
+        <div class="setting-item">
+          <div class="setting-text">
+            <span class="setting-name">Default Capture Mode</span>
+            <span class="setting-desc">Choose which mode opens when clicking Start Recording.</span>
+          </div>
+          <select id="opt-default-mode" class="styled-select">
+            <option value="both">Screen + Camera (PiP)</option>
+            <option value="screen">Screen Only</option>
+            <option value="tab">Current Active Tab</option>
+            <option value="camera">Camera Only</option>
+          </select>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-text">
+            <span class="setting-name">Video Resolution</span>
+            <span class="setting-desc">Higher resolutions require a faster GPU and more disk space.</span>
+          </div>
+          <select id="opt-resolution" class="styled-select">
+            <option value="1080p">1080p Full HD (1920x1080)</option>
+            <option value="4k">4K Ultra HD (3840x2160)</option>
+            <option value="720p">720p HD (1280x720)</option>
+          </select>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-text">
+            <span class="setting-name">Target Frame Rate</span>
+            <span class="setting-desc">60 FPS provides butter-smooth motion; 30 FPS saves file size.</span>
+          </div>
+          <select id="opt-fps" class="styled-select">
+            <option value="60">60 FPS (Ultra Smooth)</option>
+            <option value="30">30 FPS (Standard)</option>
+          </select>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-text">
+            <span class="setting-name">Target Video Bitrate</span>
+            <span class="setting-desc">Controls video compression quality and file size.</span>
+          </div>
+          <select id="opt-bitrate" class="styled-select">
+            <option value="6000000">6 Mbps (Recommended - Crisp 1080p)</option>
+            <option value="8000000">8 Mbps (High Quality)</option>
+            <option value="12000000">12 Mbps (Maximum Quality - 4K)</option>
+            <option value="3500000">3.5 Mbps (Lightweight)</option>
+          </select>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-text">
+            <span class="setting-name">Countdown Timer</span>
+            <span class="setting-desc">Pre-recording countdown with audio beeps.</span>
+          </div>
+          <select id="opt-countdown" class="styled-select">
+            <option value="3">3 Seconds</option>
+            <option value="5">5 Seconds</option>
+            <option value="0">Instant (No Countdown)</option>
+          </select>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-text">
+            <span class="setting-name">Floating Controls Toolbar</span>
+            <span class="setting-desc">Show on-screen recording toolbar and drawing tools by default. Turn off to start hidden.</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="opt-show-toolbar" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+      </section>
+
+      <!-- 2. Audio Processing -->
+      <section class="card-section">
+        <h2 class="card-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+          <span>Audio Processing & Filters</span>
+        </h2>
+
+        <div class="setting-item">
+          <div class="setting-text">
+            <span class="setting-name">Echo Cancellation</span>
+            <span class="setting-desc">Prevents speaker playback feedback into the microphone.</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="opt-echo-cancel" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-text">
+            <span class="setting-name">Noise Suppression</span>
+            <span class="setting-desc">Filters background fan noise, hums, and keyboard clicks.</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="opt-noise-suppression" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-text">
+            <span class="setting-name">Auto Gain Control (AGC)</span>
+            <span class="setting-desc">Dynamically equalizes microphone speaking volume.</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="opt-auto-gain" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+      </section>
+
+      <!-- 3. Webcam Bubble Defaults -->
+      <section class="card-section">
+        <h2 class="card-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2"/></svg>
+          <span>Webcam Bubble Defaults</span>
+        </h2>
+
+        <div class="setting-item">
+          <div class="setting-text">
+            <span class="setting-name">Default Shape</span>
+            <span class="setting-desc">Shape geometry of the floating webcam window.</span>
+          </div>
+          <select id="opt-webcam-shape" class="styled-select">
+            <option value="circle">Circular Bubble</option>
+            <option value="squircle">Squircle (Smooth Rounded)</option>
+            <option value="square">Square</option>
+            <option value="rect">16:9 Widescreen Box</option>
+          </select>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-text">
+            <span class="setting-name">Default Size</span>
+            <span class="setting-desc">Dimension preset for the camera window.</span>
+          </div>
+          <select id="opt-webcam-size" class="styled-select">
+            <option value="medium">Medium (240px)</option>
+            <option value="small">Small (160px)</option>
+            <option value="large">Large (320px)</option>
+            <option value="xl">Extra Large (400px)</option>
+          </select>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-text">
+            <span class="setting-name">Mirror Camera by Default</span>
+            <span class="setting-desc">Flips the webcam horizontally so it acts like a natural mirror.</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="opt-webcam-mirror" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+      </section>
+
+      <!-- 4. Keyboard Shortcuts -->
+      <section class="card-section">
+        <h2 class="card-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="M6 8h.01"/><path d="M10 8h.01"/><path d="M14 8h.01"/><path d="M18 8h.01"/><path d="M6 12h.01"/><path d="M18 12h.01"/><path d="M8 16h8"/></svg>
+          <span>Global Keyboard Shortcuts</span>
+        </h2>
+
+        <div class="shortcut-list">
+          <div class="shortcut-row">
+            <span>Start / Stop Recording</span>
+            <kbd class="kbd-badge">Alt + Shift + R</kbd>
+          </div>
+          <div class="shortcut-row">
+            <span>Pause / Resume Recording</span>
+            <kbd class="kbd-badge">Alt + Shift + P</kbd>
+          </div>
+        </div>
+
+        <p class="shortcut-note">
+          To change these hotkeys, visit Chrome's native shortcuts manager at <a href="chrome://extensions/shortcuts" target="_blank" class="accent-link">chrome://extensions/shortcuts</a>.
+        </p>
+      </section>
+
+      <!-- 5. Storage & Library Maintenance -->
+      <section class="card-section">
+        <h2 class="card-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
+          <span>Local Storage & Recordings Data</span>
+        </h2>
+
+        <div class="setting-item">
+          <div class="setting-text">
+            <span class="setting-name">IndexedDB Usage</span>
+            <span class="setting-desc" id="storage-usage-txt">Calculating recordings size...</span>
+          </div>
+          <button class="btn btn-outline-danger" id="btn-clear-db">Clear All Recordings</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script type="module" src="options.js"></script>
+</body>
+</html>

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ScreenStudio Pro</title>
+  <link rel="stylesheet" href="popup.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="popup-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-logo">
+          <span class="logo-dot"></span>
+        </div>
+        <div class="brand-text">
+          <h1>ScreenStudio</h1>
+          <span class="pro-tag">PRO</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btn-open-studio" class="icon-btn" title="Open Recording Studio & Library">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18"/><path d="M17 3v18"/><path d="M3 12h18"/></svg>
+        </button>
+        <button id="btn-open-options" class="icon-btn" title="Settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ACTIVE RECORDING PANEL (Visible only when recording) -->
+    <section id="active-recording-view" class="active-panel hidden">
+      <div class="active-badge">
+        <span class="active-pulse"></span>
+        <span id="active-state-txt">RECORDING IN PROGRESS</span>
+      </div>
+      <div class="active-timer" id="popup-timer">00:00:00</div>
+      
+      <div class="active-actions">
+        <button id="btn-popup-pause" class="btn btn-secondary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect width="4" height="16" x="6" y="4" rx="1"/><rect width="4" height="16" x="14" y="4" rx="1"/></svg>
+          <span id="popup-pause-txt">Pause</span>
+        </button>
+        <button id="btn-popup-stop" class="btn btn-danger">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect width="16" height="16" x="4" y="4" rx="2"/></svg>
+          <span>Stop & Save</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- PRE-RECORDING CONFIGURATION PANEL -->
+    <div id="pre-recording-view">
+      <!-- Mode Tabs -->
+      <section class="section-container">
+        <label class="section-label">CAPTURE MODE</label>
+        <div class="mode-grid">
+          <div class="mode-card active" data-mode="screen">
+            <div class="mode-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>
+            </div>
+            <span class="mode-title">Screen Only</span>
+            <span class="mode-desc">Full desktop or window</span>
+          </div>
+
+          <div class="mode-card" data-mode="both">
+            <div class="mode-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="3" rx="2"/><circle cx="17" cy="12" r="3" fill="#3b82f6"/></svg>
+            </div>
+            <span class="mode-title">Screen + Cam</span>
+            <span class="mode-desc">Display with PiP bubble</span>
+          </div>
+
+          <div class="mode-card" data-mode="tab">
+            <div class="mode-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><circle cx="6" cy="6" r="1" fill="currentColor"/><circle cx="9" cy="6" r="1" fill="currentColor"/></svg>
+            </div>
+            <span class="mode-title">Current Tab</span>
+            <span class="mode-desc">Browser tab + audio</span>
+          </div>
+
+          <div class="mode-card" data-mode="camera">
+            <div class="mode-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2"/></svg>
+            </div>
+            <span class="mode-title">Camera Only</span>
+            <span class="mode-desc">Webcam studio</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Audio & Camera Sources -->
+      <section class="section-container">
+        <label class="section-label">INPUT DEVICES & AUDIO</label>
+        <div class="audio-toggles">
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+              <span>Microphone</span>
+            </div>
+            <div class="toggle-control">
+              <div class="mic-meter-wrapper">
+                <div id="mic-level-bar" class="mic-level-bar"></div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="toggle-mic" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+              <span>System / Tab Audio</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggle-system-audio" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <!-- Explicit Webcam Toggle (OFF by default so camera is never opened without permission) -->
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2"/></svg>
+              <div>
+                <span>Facecam Bubble (Camera)</span>
+                <span class="subtext-permission" style="display:block;font-size:10px;color:#94a3b8;">Requires explicit camera permission</span>
+              </div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggle-webcam">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <!-- Floating Toolbar Toggle -->
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="8" x="3" y="13" rx="2"/><path d="M7 9l5-5 5 5"/></svg>
+              <div>
+                <span>Floating Controls Toolbar</span>
+                <span style="display:block;font-size:10px;color:#94a3b8;">Turn off to hide toolbar when starting recording</span>
+              </div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggle-toolbar" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Webcam Customizer (Visible ONLY when Facecam is explicitly enabled) -->
+      <section id="webcam-settings-section" class="section-container" style="display: none;">
+        <div class="section-header-row">
+          <label class="section-label">WEBCAM BUBBLE STYLE</label>
+          <div class="mirror-toggle-row">
+            <span>Mirror</span>
+            <input type="checkbox" id="toggle-mirror" checked>
+          </div>
+        </div>
+
+        <div class="webcam-style-panel">
+          <!-- Shape Selector -->
+          <div class="style-row">
+            <span class="style-label">Shape</span>
+            <div class="shape-chips" id="shape-selector">
+              <button class="shape-chip active" data-shape="circle" title="Circle">● Circle</button>
+              <button class="shape-chip" data-shape="squircle" title="Squircle">▢ Squircle</button>
+              <button class="shape-chip" data-shape="square" title="Square">■ Square</button>
+              <button class="shape-chip" data-shape="rect" title="16:9 Widescreen">▭ 16:9</button>
+            </div>
+          </div>
+
+          <!-- Size Selector -->
+          <div class="style-row">
+            <span class="style-label">Size</span>
+            <div class="size-chips" id="size-selector">
+              <button class="size-chip" data-size="small">S (160px)</button>
+              <button class="size-chip active" data-size="medium">M (240px)</button>
+              <button class="size-chip" data-size="large">L (320px)</button>
+              <button class="size-chip" data-size="xl">XL (400px)</button>
+            </div>
+          </div>
+
+          <!-- Border Colors -->
+          <div class="style-row">
+            <span class="style-label">Border</span>
+            <div class="color-palette" id="color-selector">
+              <div class="palette-swatch active" data-color="#3b82f6" style="background: #3b82f6;" title="Blue"></div>
+              <div class="palette-swatch" data-color="#10b981" style="background: #10b981;" title="Emerald"></div>
+              <div class="palette-swatch" data-color="#ef4444" style="background: #ef4444;" title="Rose"></div>
+              <div class="palette-swatch" data-color="#f59e0b" style="background: #f59e0b;" title="Amber"></div>
+              <div class="palette-swatch" data-color="#8b5cf6" style="background: #8b5cf6;" title="Purple"></div>
+              <div class="palette-swatch" data-color="#06b6d4" style="background: #06b6d4;" title="Cyan"></div>
+              <div class="palette-swatch" data-color="#ffffff" style="background: #ffffff;" title="White"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recording Quality & Extras -->
+      <section class="section-container">
+        <div class="options-row">
+          <div class="opt-col">
+            <label class="opt-label">Quality</label>
+            <select id="select-quality" class="styled-select">
+              <option value="1080p60">1080p 60fps (Smooth HD)</option>
+              <option value="4k60">4K UHD 60fps (Ultra Crisp)</option>
+              <option value="1080p30">1080p 30fps (Standard)</option>
+              <option value="720p30">720p 30fps (Lightweight)</option>
+            </select>
+          </div>
+
+          <div class="opt-col">
+            <label class="opt-label">Countdown</label>
+            <select id="select-countdown" class="styled-select">
+              <option value="3">3 Seconds</option>
+              <option value="0">Instant</option>
+              <option value="5">5 Seconds</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- START RECORDING CTA -->
+      <div class="cta-wrapper">
+        <button id="btn-start-record" class="btn btn-primary start-record-btn">
+          <span class="record-ring"></span>
+          <span class="btn-text">Start Recording</span>
+        </button>
+        <div class="shortcut-hint">
+          <span>Floating toolbar will appear on your recorded screen</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
