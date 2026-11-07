@@ -1022,3 +1022,244 @@ body.dark-theme {
   background: rgba(255, 255, 255, 0.08);
   color: #fff;
 }
+
+/* ================== SCREEN STUDIO CANVAS FRAMING ================== */
+.framed-stage {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
+  background: transparent;
+}
+
+.framed-stage.bg-midnight {
+  background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
+}
+
+.framed-stage.bg-sunset {
+  background: linear-gradient(135deg, #ffedd5 0%, #fb7185 50%, #701a75 100%);
+}
+
+.framed-stage.bg-cyberpunk {
+  background: linear-gradient(135deg, #09090b 0%, #164e63 50%, #0e7490 100%);
+}
+
+.framed-stage.bg-emerald {
+  background: linear-gradient(135deg, #022c22 0%, #064e3b 50%, #0f766e 100%);
+}
+
+.framed-stage.bg-slate {
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+}
+
+.framed-stage.pad-0 {
+  padding: 0;
+}
+
+.framed-stage.pad-32 {
+  padding: 28px;
+}
+
+.framed-stage.pad-56 {
+  padding: 48px;
+}
+
+.framed-stage #editor-video-player {
+  transition: all 0.2s ease;
+}
+
+.framed-stage.rad-0 #editor-video-player {
+  border-radius: 0 !important;
+}
+
+.framed-stage.rad-16 #editor-video-player {
+  border-radius: 14px !important;
+}
+
+.framed-stage.rad-28 #editor-video-player {
+  border-radius: 22px !important;
+}
+
+.framed-stage.shadow-on #editor-video-player {
+  box-shadow: 0 24px 50px -10px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.08) !important;
+}
+
+.framed-stage.shadow-off #editor-video-player {
+  box-shadow: none !important;
+}
+
+/* Framing Controls Panel */
+.framing-card {
+  margin-top: 16px;
+  background: rgba(14, 20, 36, 0.75);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 16px 20px;
+}
+
+.panel-header-inline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.panel-title-sm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.framing-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.framing-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+  display: block;
+}
+
+.presets-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.preset-pill {
+  padding: 5px 11px;
+  font-size: 11.5px;
+  font-weight: 600;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.preset-pill:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-main);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.preset-pill.active {
+  background: rgba(59, 130, 246, 0.2);
+  color: #93c5fd;
+  border-color: #3b82f6;
+  box-shadow: 0 0 10px rgba(59, 130, 246, 0.25);
+}
+
+.framing-row-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.framing-sub {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.seg-btn-group {
+  display: inline-flex;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 2px;
+}
+
+.seg-btn {
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 500;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-radius: 6px;
+  transition: all 0.15s ease;
+}
+
+.seg-btn.active {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font-weight: 600;
+}
+
+/* Badge chips */
+.tile-chip.lite {
+  background: rgba(16, 185, 129, 0.15);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.tile-chip.gif {
+  background: rgba(245, 158, 11, 0.15);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+/* Direct Social & Messaging Share Panel */
+.share-card {
+  margin-top: 16px;
+}
+
+.share-actions-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.share-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 1px solid transparent;
+}
+
+.share-btn.native-share {
+  background: rgba(59, 130, 246, 0.12);
+  color: #60a5fa;
+  border-color: rgba(59, 130, 246, 0.25);
+}
+
+.share-btn.native-share:hover {
+  background: rgba(59, 130, 246, 0.22);
+  border-color: #3b82f6;
+  transform: translateY(-1px);
+}
+
+.share-btn.whatsapp-share {
+  background: rgba(37, 211, 102, 0.12);
+  color: #25d366;
+  border-color: rgba(37, 211, 102, 0.25);
+}
+
+.share-btn.whatsapp-share:hover {
+  background: rgba(37, 211, 102, 0.22);
+  border-color: #25d366;
+  transform: translateY(-1px);
+}

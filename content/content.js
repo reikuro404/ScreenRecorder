@@ -81,9 +81,56 @@
     mirror: true
   };
 
+  let clickVisualizerHandler = null;
+  let cursorSpotlightEl = null;
+
+  function initClickVisualizer(enabled = true) {
+    if (!enabled) return;
+
+    if (!clickVisualizerHandler) {
+      clickVisualizerHandler = (e) => {
+        if (toolbarEl && toolbarEl.contains(e.target)) return;
+        if (drawerEl && drawerEl.contains(e.target)) return;
+        if (launcherEl && launcherEl.contains(e.target)) return;
+        if (webcamBubbleEl && webcamBubbleEl.contains(e.target)) return;
+
+        const ripple = document.createElement('div');
+        ripple.className = 'screenstudio-click-ripple';
+        ripple.style.left = `${e.clientX}px`;
+        ripple.style.top = `${e.clientY}px`;
+        document.documentElement.appendChild(ripple);
+
+        setTimeout(() => {
+          if (ripple.parentNode) ripple.parentNode.removeChild(ripple);
+        }, 550);
+      };
+      window.addEventListener('mousedown', clickVisualizerHandler, true);
+    }
+
+    if (!cursorSpotlightEl) {
+      cursorSpotlightEl = document.createElement('div');
+      cursorSpotlightEl.className = 'screenstudio-cursor-spotlight';
+      document.documentElement.appendChild(cursorSpotlightEl);
+
+      window.addEventListener('mousemove', (e) => {
+        if (!cursorSpotlightEl) return;
+        cursorSpotlightEl.style.left = `${e.clientX}px`;
+        cursorSpotlightEl.style.top = `${e.clientY}px`;
+        cursorSpotlightEl.classList.add('visible');
+      }, { passive: true });
+
+      window.addEventListener('mouseleave', () => {
+        if (cursorSpotlightEl) cursorSpotlightEl.classList.remove('visible');
+      });
+    }
+  }
+
   // Initialize UI overlay when recording starts
   function initOverlay(initialConfig = {}) {
     if (document.getElementById('screenstudio-host')) return;
+
+    // Enable live click ripple & cursor highlight by default unless disabled
+    initClickVisualizer(initialConfig.showClickEffects !== false);
 
     if (initialConfig.webcamConfig) {
       webcamConfig = { ...webcamConfig, ...initialConfig.webcamConfig };
@@ -645,6 +692,14 @@
   }
 
   function cleanup() {
+    if (clickVisualizerHandler) {
+      window.removeEventListener('mousedown', clickVisualizerHandler, true);
+      clickVisualizerHandler = null;
+    }
+    if (cursorSpotlightEl && cursorSpotlightEl.parentNode) {
+      cursorSpotlightEl.parentNode.removeChild(cursorSpotlightEl);
+      cursorSpotlightEl = null;
+    }
     if (webcamStream) {
       webcamStream.getTracks().forEach(t => t.stop());
       webcamStream = null;

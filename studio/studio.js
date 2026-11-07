@@ -3,7 +3,7 @@
  */
 
 import { saveRecording, getAllRecordings, getRecording, deleteRecording, updateRecordingTitle } from '../lib/db.js';
-import { convertWebmToMp4 } from '../lib/mp4-muxer.js';
+import { convertWebmToMp4, convertVideoToGif, isFragmentedMp4 } from '../lib/mp4-muxer.js';
 
 // Application State
 let currentRecording = null;
@@ -30,6 +30,7 @@ let trimEnd = 0;
 document.addEventListener('DOMContentLoaded', async () => {
   initNavigation();
   initEditorControls();
+  initFramingSuite();
   initExportSuite();
   initLibraryControls();
 
@@ -813,6 +814,97 @@ function initTrimmer(duration) {
   updateTrimmerUI();
 }
 
+// ================== SCREEN STUDIO CANVAS FRAMING SUITE ==================
+let currentFrameStyle = {
+  enabled: false,
+  background: 'none',
+  padding: 0,
+  radius: 0,
+  shadow: false
+};
+
+function initFramingSuite() {
+  const stage = document.getElementById('framed-stage');
+  if (!stage) return;
+
+  function updateStage() {
+    stage.className = 'framed-stage';
+    if (currentFrameStyle.enabled && currentFrameStyle.background !== 'none') {
+      stage.classList.add(`bg-${currentFrameStyle.background}`);
+      stage.classList.add(`pad-${currentFrameStyle.padding}`);
+      stage.classList.add(`rad-${currentFrameStyle.radius}`);
+      stage.classList.add(currentFrameStyle.shadow ? 'shadow-on' : 'shadow-off');
+    }
+  }
+
+  // Background Presets
+  const presetBtns = document.querySelectorAll('#frame-preset-buttons .preset-pill');
+  presetBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      presetBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const bg = btn.dataset.bg;
+      if (bg === 'none') {
+        currentFrameStyle.enabled = false;
+        currentFrameStyle.background = 'none';
+        currentFrameStyle.padding = 0;
+        currentFrameStyle.radius = 0;
+        currentFrameStyle.shadow = false;
+        document.querySelectorAll('#frame-pad-buttons .seg-btn').forEach((b, i) => b.classList.toggle('active', i === 0));
+        document.querySelectorAll('#frame-radius-buttons .seg-btn').forEach((b, i) => b.classList.toggle('active', i === 0));
+        document.querySelectorAll('#frame-shadow-buttons .seg-btn').forEach((b, i) => b.classList.toggle('active', i === 0));
+      } else {
+        currentFrameStyle.enabled = true;
+        currentFrameStyle.background = bg;
+        if (currentFrameStyle.padding === 0) {
+          currentFrameStyle.padding = 32;
+          currentFrameStyle.radius = 16;
+          currentFrameStyle.shadow = true;
+          document.querySelectorAll('#frame-pad-buttons .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.pad === '32'));
+          document.querySelectorAll('#frame-radius-buttons .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.rad === '16'));
+          document.querySelectorAll('#frame-shadow-buttons .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.shadow === 'on'));
+        }
+      }
+      updateStage();
+    });
+  });
+
+  // Padding
+  document.querySelectorAll('#frame-pad-buttons .seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#frame-pad-buttons .seg-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentFrameStyle.padding = parseInt(btn.dataset.pad, 10);
+      if (currentFrameStyle.background === 'none') {
+        currentFrameStyle.background = 'midnight';
+        currentFrameStyle.enabled = true;
+        presetBtns.forEach(b => b.classList.toggle('active', b.dataset.bg === 'midnight'));
+      }
+      updateStage();
+    });
+  });
+
+  // Radius
+  document.querySelectorAll('#frame-radius-buttons .seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#frame-radius-buttons .seg-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentFrameStyle.radius = parseInt(btn.dataset.rad, 10);
+      updateStage();
+    });
+  });
+
+  // Shadow
+  document.querySelectorAll('#frame-shadow-buttons .seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#frame-shadow-buttons .seg-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentFrameStyle.shadow = (btn.dataset.shadow === 'on');
+      updateStage();
+    });
+  });
+}
+
 // ================== EXPORT & CONVERSION SUITE ==================
 function initExportSuite() {
   // 1. Download WebM (Instant)
@@ -822,19 +914,12 @@ function initExportSuite() {
     downloadBlob(currentBlob, filename);
   });
 
-  // 2. Export MP4 (Instant if native MP4, or fast WebCodecs remux)
+  // 2. Export MP4 (WhatsApp-compatible faststart MP4 with H.264 & AAC)
   document.getElementById('btn-export-mp4').addEventListener('click', async () => {
     if (!currentBlob) return;
 
     const durationSec = currentRecording?.duration || 0;
     const isTrimmed = (trimStart > 0.1) || (trimEnd > 0 && durationSec > 0 && trimEnd < durationSec - 0.2);
-
-    // If already in MP4 container and untrimmed, export is instant 0-second download!
-    if (currentBlob.type && currentBlob.type.includes('mp4') && !isTrimmed) {
-      const filename = `${sanitizeTitle(currentRecording?.title || 'Recording')}.mp4`;
-      downloadBlob(currentBlob, filename);
-      return;
-    }
 
     const transcodeBox = document.getElementById('transcode-box');
     const bar = document.getElementById('transcode-bar');
@@ -843,6 +928,8 @@ function initExportSuite() {
 
     transcodeBox.classList.remove('hidden');
     bar.style.width = '0%';
+    statusTxt.textContent = 'Optimizing MP4 for WhatsApp...';
+    pctTxt.textContent = '0%';
 
     try {
       const mp4Blob = await convertWebmToMp4(currentBlob, (pct, status) => {
@@ -850,8 +937,10 @@ function initExportSuite() {
         pctTxt.textContent = `${pct}%`;
         if (status) statusTxt.textContent = status;
       }, {
-        startTime: trimStart,
-        endTime: trimEnd
+        startTime: isTrimmed ? trimStart : 0,
+        endTime: isTrimmed ? trimEnd : (durationSec || 0),
+        duration: durationSec,
+        frameStyle: currentFrameStyle
       });
 
       const filename = `${sanitizeTitle(currentRecording?.title || 'Recording')}.mp4`;
@@ -859,19 +948,156 @@ function initExportSuite() {
 
       setTimeout(() => {
         transcodeBox.classList.add('hidden');
-      }, 2000);
+      }, 1500);
     } catch (err) {
       console.error('MP4 conversion error:', err);
-      alert('MP4 export info: ' + err.message + '\nDownloading raw WebM file instead.');
-      downloadBlob(currentBlob, `${sanitizeTitle(currentRecording?.title || 'Recording')}.webm`);
+      alert('MP4 export error: ' + err.message);
       transcodeBox.classList.add('hidden');
     }
   });
 
-  // 3. Save Frame Snapshot (PNG)
+  // 3. WhatsApp / Discord Size Compressor (< 16MB)
+  const compressBtn = document.getElementById('btn-export-compress');
+  if (compressBtn) {
+    compressBtn.addEventListener('click', async () => {
+      if (!currentBlob) return;
+
+      const durationSec = currentRecording?.duration || 0;
+      const isTrimmed = (trimStart > 0.1) || (trimEnd > 0 && durationSec > 0 && trimEnd < durationSec - 0.2);
+
+      const transcodeBox = document.getElementById('transcode-box');
+      const bar = document.getElementById('transcode-bar');
+      const statusTxt = document.getElementById('transcode-status-txt');
+      const pctTxt = document.getElementById('transcode-pct-txt');
+
+      transcodeBox.classList.remove('hidden');
+      bar.style.width = '0%';
+      statusTxt.textContent = 'Compressing for WhatsApp (< 16MB)...';
+      pctTxt.textContent = '0%';
+
+      try {
+        const mp4Blob = await convertWebmToMp4(currentBlob, (pct, status) => {
+          bar.style.width = `${pct}%`;
+          pctTxt.textContent = `${pct}%`;
+          if (status) statusTxt.textContent = status;
+        }, {
+          startTime: isTrimmed ? trimStart : 0,
+          endTime: isTrimmed ? trimEnd : (durationSec || 0),
+          duration: durationSec,
+          compress: true,
+          maxSizeMb: 14.5,
+          frameStyle: currentFrameStyle
+        });
+
+        const filename = `${sanitizeTitle(currentRecording?.title || 'Recording')}-whatsapp.mp4`;
+        downloadBlob(mp4Blob, filename);
+
+        setTimeout(() => transcodeBox.classList.add('hidden'), 1500);
+      } catch (err) {
+        console.error('Compression error:', err);
+        alert('Compress error: ' + err.message);
+        transcodeBox.classList.add('hidden');
+      }
+    });
+  }
+
+  // 4. Export as Animated GIF (Slack, GitHub, Jira)
+  const gifBtn = document.getElementById('btn-export-gif');
+  if (gifBtn) {
+    gifBtn.addEventListener('click', async () => {
+      if (!currentBlob) return;
+
+      const durationSec = currentRecording?.duration || 0;
+      const isTrimmed = (trimStart > 0.1) || (trimEnd > 0 && durationSec > 0 && trimEnd < durationSec - 0.2);
+
+      const transcodeBox = document.getElementById('transcode-box');
+      const bar = document.getElementById('transcode-bar');
+      const statusTxt = document.getElementById('transcode-status-txt');
+      const pctTxt = document.getElementById('transcode-pct-txt');
+
+      transcodeBox.classList.remove('hidden');
+      bar.style.width = '0%';
+      statusTxt.textContent = 'Rendering Animated GIF...';
+      pctTxt.textContent = '0%';
+
+      try {
+        const gifBlob = await convertVideoToGif(currentBlob, (pct, status) => {
+          bar.style.width = `${pct}%`;
+          pctTxt.textContent = `${pct}%`;
+          if (status) statusTxt.textContent = status;
+        }, {
+          startTime: isTrimmed ? trimStart : 0,
+          endTime: isTrimmed ? trimEnd : (durationSec || 0),
+          duration: durationSec,
+          frameStyle: currentFrameStyle
+        });
+
+        const filename = `${sanitizeTitle(currentRecording?.title || 'Recording')}.gif`;
+        downloadBlob(gifBlob, filename);
+
+        setTimeout(() => transcodeBox.classList.add('hidden'), 1500);
+      } catch (err) {
+        console.error('GIF export error:', err);
+        alert('GIF export error: ' + err.message);
+        transcodeBox.classList.add('hidden');
+      }
+    });
+  }
+
+  // 5. Direct Social & Messaging Share Sheet (Native)
+  const nativeShareBtn = document.getElementById('btn-share-native');
+  if (nativeShareBtn) {
+    nativeShareBtn.addEventListener('click', async () => {
+      if (!currentBlob) return;
+      const durationSec = currentRecording?.duration || 0;
+      const filename = `${sanitizeTitle(currentRecording?.title || 'Recording')}.mp4`;
+      
+      try {
+        // Prepare optimized MP4
+        const mp4Blob = await convertWebmToMp4(currentBlob, () => {}, { duration: durationSec, frameStyle: currentFrameStyle });
+        const file = new File([mp4Blob], filename, { type: 'video/mp4' });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: currentRecording?.title || 'Screen Recording'
+          });
+        } else {
+          downloadBlob(mp4Blob, filename);
+          alert('Downloaded WhatsApp-ready MP4! File saved directly to your Downloads.');
+        }
+      } catch (err) {
+        if (err.name !== 'AbortError') {
+          console.warn('Native share notice:', err);
+          downloadBlob(currentBlob, filename);
+        }
+      }
+    });
+  }
+
+  // 6. Direct WhatsApp Web 1-Click
+  const whatsappShareBtn = document.getElementById('btn-share-whatsapp');
+  if (whatsappShareBtn) {
+    whatsappShareBtn.addEventListener('click', async () => {
+      if (!currentBlob) return;
+      try {
+        const durationSec = currentRecording?.duration || 0;
+        const mp4Blob = await convertWebmToMp4(currentBlob, () => {}, { duration: durationSec, frameStyle: currentFrameStyle });
+        const filename = `${sanitizeTitle(currentRecording?.title || 'Recording')}.mp4`;
+        downloadBlob(mp4Blob, filename);
+
+        // Open WhatsApp Web
+        window.open('https://web.whatsapp.com/', '_blank');
+      } catch (err) {
+        alert('WhatsApp export notice: ' + err.message);
+      }
+    });
+  }
+
+  // 7. Save Frame Snapshot (PNG)
   document.getElementById('btn-export-snapshot').addEventListener('click', captureCurrentFrame);
 
-  // 4. Copy to Clipboard
+  // 8. Copy to Clipboard
   document.getElementById('btn-copy-clipboard').addEventListener('click', copySnapshotToClipboard);
 }
 
@@ -1004,8 +1230,19 @@ async function renderLibraryGrid() {
     dlBtn.className = 'btn btn-sm btn-secondary';
     dlBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/></svg>`;
     dlBtn.title = 'Download';
-    dlBtn.onclick = () => {
-      downloadBlob(rec.blob, `${sanitizeTitle(rec.title)}.webm`);
+    dlBtn.onclick = async () => {
+      try {
+        if (rec.mimeType?.includes('mp4') || (rec.blob && await isFragmentedMp4(rec.blob))) {
+          const mp4Blob = await convertWebmToMp4(rec.blob, () => {}, { duration: rec.duration });
+          downloadBlob(mp4Blob, `${sanitizeTitle(rec.title)}.mp4`);
+        } else {
+          downloadBlob(rec.blob, `${sanitizeTitle(rec.title)}.webm`);
+        }
+      } catch (err) {
+        console.warn('Direct library download fallback:', err);
+        const ext = rec.mimeType?.includes('mp4') ? 'mp4' : 'webm';
+        downloadBlob(rec.blob, `${sanitizeTitle(rec.title)}.${ext}`);
+      }
     };
 
     const delBtn = document.createElement('button');

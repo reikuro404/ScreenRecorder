@@ -106,6 +106,7 @@ function initUIListeners() {
 
   document.getElementById('toggle-system-audio').addEventListener('change', savePreferences);
   document.getElementById('toggle-toolbar')?.addEventListener('change', savePreferences);
+  document.getElementById('toggle-click-effects')?.addEventListener('change', savePreferences);
   document.getElementById('toggle-mirror').addEventListener('change', savePreferences);
   document.getElementById('select-quality').addEventListener('change', savePreferences);
   document.getElementById('select-countdown').addEventListener('change', savePreferences);
@@ -166,6 +167,7 @@ function getRecordingConfig() {
     enableMic: document.getElementById('toggle-mic').checked,
     enableSystemAudio: document.getElementById('toggle-system-audio').checked,
     showToolbar: document.getElementById('toggle-toolbar') ? document.getElementById('toggle-toolbar').checked : true,
+    showClickEffects: document.getElementById('toggle-click-effects') ? document.getElementById('toggle-click-effects').checked : true,
     quality: document.getElementById('select-quality').value,
     countdown: parseInt(document.getElementById('select-countdown').value, 10),
     webcamConfig: {
@@ -229,6 +231,10 @@ async function loadSavedPreferences() {
     if (prefs.showToolbar !== undefined) {
       const tb = document.getElementById('toggle-toolbar');
       if (tb) tb.checked = prefs.showToolbar;
+    }
+    if (prefs.showClickEffects !== undefined) {
+      const ce = document.getElementById('toggle-click-effects');
+      if (ce) ce.checked = prefs.showClickEffects;
     }
     if (prefs.countdown !== undefined) {
       document.getElementById('select-countdown').value = prefs.countdown;

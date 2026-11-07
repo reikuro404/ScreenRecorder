@@ -46,16 +46,26 @@ ScreenStudio Pro is a professional, full-featured Screen & Camera Recorder built
   - `Undo` & `Clear All`.
   - 9-color vibrant palette + stroke width slider.
 
-### 5. ✂️ Built-in Video Trimmer & Editor
+### 5. ✂️ Built-in Video Trimmer & Canvas Framing Studio
 - Custom HTML5 Video Player with playback speeds (`0.5x`, `1.0x`, `1.25x`, `1.5x`, `2.0x`).
 - **Dual-handle interactive range scrubber**: Set custom start and end cut points.
-- Instant preview of trimmed cut before exporting.
+- **Screen Studio Canvas Framing**:
+  - 5 High-end background gradients: Midnight Mesh, Sunset Glow, Cyberpunk, Emerald Luxe, Modern Slate.
+  - Interactive padding (0, 32px, 56px) and corner radius (0, 16px, 28px).
+  - Deep blurred drop shadow effect with live preview and frame-accurate video rendering.
 
-### 6. 🚀 Universal Export Suite (Zero Server Required)
+### 6. 🚀 Universal Export & Sharing Suite (Zero Server Required)
+- **WhatsApp-Optimized MP4**: Faststart, non-fragmented standard MP4 with H.264 video and AAC audio.
+- **WhatsApp & Discord Compressor (< 16MB)**: 1-click preset that automatically adjusts bitrates and scales to 720p HD so videos fit under messaging file size limits.
+- **Animated GIF Export**: Pure client-side animated GIF generator (GIF89a with Netscape looping) perfect for GitHub PRs, Slack, and Jira tickets.
 - **Instant WebM Download**: Raw zero-latency stream download.
-- **In-Browser MP4 Export**: Hardware-accelerated WebCodecs and pure JavaScript ISO-BMFF MP4 container muxer for universal compatibility across iOS, Mac, Windows, and Premiere.
-- **Snapshot Extractor**: Capture crystal-clear full-resolution PNG frames from any second of the recording.
-- **Copy to Clipboard**: One-click copy snapshot to clipboard to paste directly into Slack, Discord, or Docs.
+- **Snapshot Extractor & Clipboard**: Capture full-resolution PNG frames and paste directly into Slack/Docs.
+- **Direct Social & Messaging Sharing**: Native OS share sheet integration (`navigator.share`) and 1-click WhatsApp Web launch.
+
+### 7. 🖱️ Live Click Ripples & Cursor Spotlight
+- Animated expanding pulse rings on mouse clicks so viewers never lose track of actions.
+- Translucent cursor spotlight halo following the mouse pointer.
+- Toggleable from the extension popup and settings page.
 
 ### 7. 🗄️ Local IndexedDB Recording Library
 - All recordings are safely stored in browser IndexedDB (supporting multi-gigabyte video blobs).

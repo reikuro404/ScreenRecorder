@@ -23,6 +23,7 @@ async function loadSettings() {
   if (prefs.countdown !== undefined) document.getElementById('opt-countdown').value = prefs.countdown;
 
   if (prefs.showToolbar !== undefined) document.getElementById('opt-show-toolbar').checked = prefs.showToolbar;
+  if (prefs.showClickEffects !== undefined) document.getElementById('opt-click-effects').checked = prefs.showClickEffects;
 
   if (prefs.echoCancel !== undefined) document.getElementById('opt-echo-cancel').checked = prefs.echoCancel;
   if (prefs.noiseSuppression !== undefined) document.getElementById('opt-noise-suppression').checked = prefs.noiseSuppression;
@@ -41,6 +42,7 @@ async function saveSettings() {
     bitrate: parseInt(document.getElementById('opt-bitrate').value, 10),
     countdown: parseInt(document.getElementById('opt-countdown').value, 10),
     showToolbar: document.getElementById('opt-show-toolbar').checked,
+    showClickEffects: document.getElementById('opt-click-effects').checked,
     echoCancel: document.getElementById('opt-echo-cancel').checked,
     noiseSuppression: document.getElementById('opt-noise-suppression').checked,
     autoGain: document.getElementById('opt-auto-gain').checked,
