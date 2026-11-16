@@ -1,5 +1,6 @@
 /**
  * ScreenStudio Pro - Background Service Worker
+ * Made By Reikuro404 (https://github.com/reikuro404)
  * Manages recording lifecycle, badge status, script injection, and message dispatch.
  */
 

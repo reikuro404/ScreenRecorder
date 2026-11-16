@@ -1263,3 +1263,60 @@ body.dark-theme {
   border-color: #25d366;
   transform: translateY(-1px);
 }
+
+/* ================== AUTHOR BADGE & FOOTER ================== */
+.author-badge-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.author-badge-btn:hover {
+  background: rgba(59, 130, 246, 0.14);
+  border-color: rgba(59, 130, 246, 0.4);
+  color: #60a5fa;
+  transform: translateY(-1px);
+}
+
+.author-credit-link {
+  color: var(--accent) !important;
+  text-decoration: none;
+  font-weight: 600;
+  transition: color 0.15s ease;
+}
+
+.author-credit-link:hover {
+  color: #60a5fa !important;
+  text-decoration: underline;
+}
+
+.studio-footer {
+  text-align: center;
+  padding: 24px 20px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 13px;
+  color: var(--text-dim);
+  background: rgba(14, 20, 36, 0.5);
+  margin-top: auto;
+}
+
+.studio-footer a {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 600;
+  transition: color 0.15s ease;
+}
+
+.studio-footer a:hover {
+  color: #60a5fa;
+  text-decoration: underline;
+}

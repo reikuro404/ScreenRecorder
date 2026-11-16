@@ -136,6 +136,14 @@ function initUIListeners() {
     chrome.runtime.openOptionsPage();
   });
 
+  const authorLink = document.getElementById('author-link');
+  if (authorLink) {
+    authorLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      chrome.tabs.create({ url: 'https://github.com/reikuro404' });
+    });
+  }
+
   // Active recording buttons
   document.getElementById('btn-popup-pause').addEventListener('click', () => {
     chrome.runtime.sendMessage({ type: 'GET_RECORDING_STATE' }, (state) => {

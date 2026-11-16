@@ -1,5 +1,11 @@
 # ScreenStudio Pro - Professional Screen & Camera Recorder (Chrome Extension)
 
+> **Made By [Reikuro404](https://github.com/reikuro404)**  
+> GitHub: [https://github.com/reikuro404](https://github.com/reikuro404)
+
+[![Made By Reikuro404](https://img.shields.io/badge/Made%20By-Reikuro404-blue?style=for-the-badge&logo=github)](https://github.com/reikuro404)
+[![GitHub](https://img.shields.io/badge/GitHub-reikuro404-181717?style=for-the-badge&logo=github)](https://github.com/reikuro404)
+
 ScreenStudio Pro is a professional, full-featured Screen & Camera Recorder built natively as a **Google Chrome Extension (Manifest V3)**. Inspired by the advanced capabilities of FreeTools, it provides full offline, hardware-accelerated screen recording, floating webcam bubbles, live drawing annotations, dual-audio mixing, in-browser MP4 muxing, a precision video trimmer, and persistent local storage.
 
 ---
@@ -137,3 +143,11 @@ ScreenStudio Pro operates **100% locally on your computer**:
 - No external network requests.
 - No analytics or tracking.
 - All recordings are saved in your browser's private local IndexedDB.
+
+---
+
+## 👨‍💻 Author & Credits
+
+**Made By [Reikuro404](https://github.com/reikuro404)**
+- **GitHub**: [https://github.com/reikuro404](https://github.com/reikuro404)
+- **Profile**: [@reikuro404](https://github.com/reikuro404)

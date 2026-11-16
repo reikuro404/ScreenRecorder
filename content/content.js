@@ -1,5 +1,6 @@
 /**
  * ScreenStudio Pro - Content Script
+ * Made By Reikuro404 (https://github.com/reikuro404)
  * Injects the floating interactive webcam bubble, control toolbar, and live drawing annotations.
  */
 
@@ -274,6 +275,7 @@
     // Drag Handle
     const drag = document.createElement('div');
     drag.className = 'ssp-drag-handle';
+    drag.setAttribute('title', 'ScreenStudio Pro • Made By Reikuro404');
     drag.innerHTML = ICONS.grip;
     bar.appendChild(drag);
 
